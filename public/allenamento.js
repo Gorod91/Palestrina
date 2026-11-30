@@ -522,7 +522,7 @@ export function createWorkout({ root, getToken, toast, openTimer, timerSeconds, 
   function copia() {
     const { fs, db } = x;
     daCopiare().forEach((a) => {
-      fs.setDoc(fs.doc(db, pfx + 'serie', a.id), { name: me.name, ex: a.ex, sets: copy(a.sets), ...(a.t ? { t: a.t } : {}), day: a.day, scheda: a.scheda || '', nome: a.nome || '', at: fs.serverTimestamp() })
+      fs.setDoc(fs.doc(db, pfx + 'serie', a.id), { name: me.name, ex: a.ex, ...(a.al ? { al: a.al } : {}), sets: copy(a.sets), ...(a.t ? { t: a.t } : {}), day: a.day, scheda: a.scheda || '', nome: a.nome || '', at: fs.serverTimestamp() })
         .catch((err) => toast(`Serie non copiate: ${err.message}`));
     });
   }
