@@ -922,7 +922,7 @@ export function createWorkout({ root, getToken, toast, openTimer, timerSeconds, 
     });
     try {
       if (!Object.keys(keep).length) localStorage.removeItem(draftKey());
-      else localStorage.setItem(draftKey(), JSON.stringify({ day: today(), scheda: ui.scheda, list: ui.list, i: ui.i, view: ui.view, pages: keep }));
+      else localStorage.setItem(draftKey(), JSON.stringify({ day: today(), scheda: ui.scheda, list: ui.list, base: ui.base, i: ui.i, view: ui.view, pages: keep }));
     } catch (err) {} // senza spazio o in navigazione privata: resta solo in memoria come prima
   }
   function loadDraft() {
@@ -933,7 +933,7 @@ export function createWorkout({ root, getToken, toast, openTimer, timerSeconds, 
     if (!d || d.day !== today() || !d.pages || !Array.isArray(d.list) || !d.list.length) return;
     pages = {};
     Object.entries(d.pages).forEach(([ex, p]) => (pages[ex] = { open: -1, ...p }));
-    Object.assign(ui, { scheda: d.scheda || '', list: d.list, i: Math.min(d.i || 0, d.list.length - 1), view: d.view === 'ex' ? 'ex' : ui.view });
+    Object.assign(ui, { scheda: d.scheda || '', list: d.list, base: d.base || null, i: Math.min(d.i || 0, d.list.length - 1), view: d.view === 'ex' ? 'ex' : ui.view });
   }
 
   /** Esercizi della scheda come pagine affiancate: si trascinano col dito, come le schermate della Home di iPhone. */
@@ -2542,10 +2542,13 @@ export function createWorkout({ root, getToken, toast, openTimer, timerSeconds, 
       const same = s.id === ui.scheda && ui.list.length === s.ex.length;
       if (!same) pages = {}; // la stessa scheda di prima: restano le serie cambiate e non ancora salvate
       // alternative: quelle già fatte oggi, oppure quelle scelte prima rientrando nella stessa scheda
-      const alt = (e, k) => (serie.find((z) => z.al === e && z.day === today() && z.scheda === s.id) || {}).ex || (same && !circIn(s, e) ? ui.list[k] : e);
+      // (per esercizio, non per posizione: l'ordine della scheda può essere cambiato nel frattempo)
+      const prima = same && ui.base ? ui.base.indexOf.bind(ui.base) : () => -1;
+      const alt = (e) => (serie.find((z) => z.al === e && z.day === today() && z.scheda === s.id) || {}).ex || (!circIn(s, e) && prima(e) >= 0 ? ui.list[prima(e)] : e);
       ui.scheda = s.id;
       ui.altSheet = null;
       ui.list = s.ex.map(alt);
+      ui.base = s.ex.slice();
       const k = s.ex.findIndex((e) => !isDone(e, s));
       openEx(cmd === 'go' && k >= 0 ? k : 0);
     } else if (cmd === 'libero') {
@@ -2557,6 +2560,7 @@ export function createWorkout({ root, getToken, toast, openTimer, timerSeconds, 
     } else if (cmd === 'pick') {
       ui.scheda = '';
       ui.list = [arg];
+      ui.base = null;
       pages = {};
       openEx(0);
     } else if (cmd === 'g') {

@@ -10,6 +10,7 @@ const VERSIONS = [
     items: [
       'Allenamento: il riquadro Progressi nella pagina dell\'esercizio mostra insieme la crescita del peso e del volume, ognuna con la sua linea',
       'Il grafico dei progressi si apre sul volume; il peso resta a un tocco',
+      'Allenamento: il nuovo ordine degli esercizi di una scheda vale subito anche se la scheda era già stata aperta in giornata',
     ],
   },
   {
