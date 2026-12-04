@@ -1455,10 +1455,11 @@ export function createWorkout({ root, getToken, toast, openTimer, timerSeconds, 
   function progCard(ex, t) {
     const h = storia(ex, t);
     if (h.length < 2) return '';
-    const vs = h.map((p) => p.best), d = vs[vs.length - 1] - vs[0], sp = sparkPath(vs, 200, 56, 6);
+    const vol = t === 'kg' && !h.some((q) => q.sets.some((z) => z.kg < 0)); // coi chili il volume, come nel grafico (con l'aiuto il peso)
+    const vs = h.map((p) => (vol ? p.vol : p.best)), d = vs[vs.length - 1] - vs[0], sp = sparkPath(vs, 200, 56, 6);
     const col = trendCol(d);
-    return `<button class="card wo-pcard" data-a="prog:${esc(ex)}"><span class="wo-pcard-h"><small>Progressi</small><small>Vedi ›</small></span>
-      <span class="wo-pcard-b"><span><b style="color:${col}">${d ? uDelta(t, d) : 'uguale'}</b><small>${spanTxt(h[0].day, h[h.length - 1].day)}</small></span>
+    return `<button class="card wo-pcard" data-a="prog:${esc(ex)}"><span class="wo-pcard-h"><small>Progressi${vol ? ' · volume' : ''}</small><small>Vedi ›</small></span>
+      <span class="wo-pcard-b"><span><b style="color:${col}">${!d ? 'uguale' : vol ? `${sgn(d)}${kgv(Math.abs(d))} kg` : uDelta(t, d)}</b><small>${spanTxt(h[0].day, h[h.length - 1].day)}</small></span>
       <svg viewBox="0 0 200 56" aria-hidden="true"><path d="${sp.d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
       <circle cx="${sp.last[0].toFixed(1)}" cy="${sp.last[1].toFixed(1)}" r="4.5" fill="${col}" stroke="var(--card)" stroke-width="2"/></svg></span></button>`;
   }
@@ -2485,7 +2486,7 @@ export function createWorkout({ root, getToken, toast, openTimer, timerSeconds, 
     }
     if (cmd === 'prog' || cmd === 'pex') { // grafico di un esercizio: dalla sua pagina o da "I tuoi progressi"
       const [ex, t] = cmd === 'pex' ? arg.split('|') : [arg, tOf(arg)];
-      ui.prog = { ex, t, tab: 'peso', range: 'tutto', sel: null, back: ui.view === 'progall' || ui.view === 'list' ? ui.view : 'ex' };
+      ui.prog = { ex, t, tab: 'volume', range: 'tutto', sel: null, back: ui.view === 'progall' || ui.view === 'list' ? ui.view : 'ex' };
       ui.view = 'prog';
       return draw();
     }
