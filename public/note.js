@@ -5,6 +5,14 @@
 
 const VERSIONS = [
   {
+    v: '2.4.1',
+    date: '4 dicembre 2026',
+    items: [
+      'Allenamento: il riquadro Progressi nella pagina dell\'esercizio mostra insieme la crescita del peso e del volume, ognuna con la sua linea',
+      'Il grafico dei progressi si apre sul volume; il peso resta a un tocco',
+    ],
+  },
+  {
     v: '2.4',
     date: '30 novembre 2026',
     news: '2026-12',
