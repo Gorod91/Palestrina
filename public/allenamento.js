@@ -1451,17 +1451,25 @@ export function createWorkout({ root, getToken, toast, openTimer, timerSeconds, 
     return { d: pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' '), last: pts[pts.length - 1] };
   }
 
-  /** Riquadro "Progressi" nella pagina dell'esercizio: quanto è cresciuto e la linea; un tocco apre il grafico. */
+  /** Riquadro "Progressi" nella pagina dell'esercizio: quanto è cresciuto e la linea; un tocco apre il grafico.
+   *  Coi chili due metà, Peso e Volume, coi colori del grafico (peso verde/arancione/grigio, volume azzurro). */
   function progCard(ex, t) {
     const h = storia(ex, t);
     if (h.length < 2) return '';
-    const vol = t === 'kg' && !h.some((q) => q.sets.some((z) => z.kg < 0)); // coi chili il volume, come nel grafico (con l'aiuto il peso)
-    const vs = h.map((p) => (vol ? p.vol : p.best)), d = vs[vs.length - 1] - vs[0], sp = sparkPath(vs, 200, 56, 6);
-    const col = trendCol(d);
-    return `<button class="card wo-pcard" data-a="prog:${esc(ex)}"><span class="wo-pcard-h"><small>Progressi${vol ? ' · volume' : ''}</small><small>Vedi ›</small></span>
-      <span class="wo-pcard-b"><span><b style="color:${col}">${!d ? 'uguale' : vol ? `${sgn(d)}${kgv(Math.abs(d))} kg` : uDelta(t, d)}</b><small>${spanTxt(h[0].day, h[h.length - 1].day)}</small></span>
-      <svg viewBox="0 0 200 56" aria-hidden="true"><path d="${sp.d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="${sp.last[0].toFixed(1)}" cy="${sp.last[1].toFixed(1)}" r="4.5" fill="${col}" stroke="var(--card)" stroke-width="2"/></svg></span></button>`;
+    const line = (vs, w, hh, col, sw, r) => {
+      const sp = sparkPath(vs, w, hh, Math.max(4, r + 2));
+      return `<svg viewBox="0 0 ${w} ${hh}" aria-hidden="true"><path d="${sp.d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${sp.last[0].toFixed(1)}" cy="${sp.last[1].toFixed(1)}" r="${r}" fill="${col}" stroke="var(--card)" stroke-width="2"/></svg>`;
+    };
+    const pw = h.map((p) => p.best), dw = pw[pw.length - 1] - pw[0], cw = trendCol(dw), dwTxt = dw ? uDelta(t, dw) : 'uguale';
+    const span = spanTxt(h[0].day, h[h.length - 1].day);
+    const vol = t === 'kg' && !h.some((q) => q.sets.some((z) => z.kg < 0)); // con i chili di aiuto niente volume, come nel grafico
+    if (!vol) return `<button class="card wo-pcard" data-a="prog:${esc(ex)}"><span class="wo-pcard-h"><small>Progressi</small><small>Vedi ›</small></span>
+      <span class="wo-pcard-b"><span><b style="color:${cw}">${dwTxt}</b><small>${span}</small></span>${line(pw, 200, 56, cw, 2.5, 4.5)}</span></button>`;
+    const vv = h.map((p) => p.vol), dv = vv[vv.length - 1] - vv[0];
+    const half = (l, d, c, vs) => `<span><small>${l}</small><b style="color:${c}">${d}</b>${line(vs, 150, 40, c, 2.5, 3.5)}</span>`;
+    return `<button class="card wo-pcard" data-a="prog:${esc(ex)}"><span class="wo-pcard-h"><small>Progressi · ${span}</small><small>Vedi ›</small></span>
+      <span class="wo-pcard-2">${half('Peso', dwTxt, cw, pw)}${half('Volume', dv ? `${sgn(dv)}${kgv(Math.abs(dv))} kg` : 'uguale', 'var(--stand)', vv)}</span></button>`;
   }
 
   /** Grafico di un esercizio: Peso o Volume (solo per quelli coi chili), ultimo mese o tutto, un tocco su un punto lo mostra. */
