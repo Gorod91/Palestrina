@@ -2342,6 +2342,8 @@ export function createWorkout({ root, getToken, toast, openTimer, timerSeconds, 
     }).catch(() => {});
   }
 
+  // Chi ha lasciato il gruppo (come EX_USERS in apps-script/Code.gs): le sue schede non si vedono più tra quelle degli altri
+  const EX_UTENTI = ['Gualo'];
   /** Schede degli altri per persona: gli originali inseriti per Rizzo, Ceppo, Gualo (anche se li ho cambiati o eliminati
    *  dai miei) e quelle di chi ha già le sue. key: e:<id> (inserite qui) oppure o:<documento>:<n>. */
   function altri() {
@@ -2351,6 +2353,7 @@ export function createWorkout({ root, getToken, toast, openTimer, timerSeconds, 
     SCHEDE_ESEMPIO.filter((y) => y.di && y.di !== me.name && !sua(y)).forEach((y) => (by[y.di] ||= []).push({ sc: y, key: `e:${y.id}`, chi: y.di }));
     // di ognuno le schede sue e le copie che ha modificato (quelle copiate e lasciate uguali no: sarebbero doppioni)
     otherSchede.forEach((d, i) => (d.list || []).forEach((y, j) => { if (!y.di || y.mod) (by[d.name] ||= []).push({ sc: y, key: `o:${i}:${j}`, chi: d.name }); }));
+    EX_UTENTI.forEach((n) => delete by[n]); // chi ha lasciato il gruppo non compare più
     const names = Object.keys(by);
     return { by, names, n: names.reduce((t, k) => t + by[k].length, 0) };
   }

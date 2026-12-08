@@ -3775,6 +3775,7 @@ function statesRequest() {
     });
   });
   if (realProps.getProperty(fbPfx() + 'STATO_GIORNO') !== dayString(new Date())) realProps.setProperty(fbPfx() + 'STATO_GIORNO', dayString(new Date()));
+  if (realProps.getProperty(fbPfx() + 'STATO_REV') !== STATE_REV) realProps.setProperty(fbPfx() + 'STATO_REV', STATE_REV);
   tmark('confronto');
   if (!writes.length) return null;
   cache.putAll(marks, 21600);
@@ -3787,9 +3788,13 @@ function statesRequest() {
   };
 }
 
-/** Il giorno è cambiato dall'ultima pubblicazione: lo stato (check-in di oggi, settimana…) va riscritto. */
+// Da cambiare quando il codice cambia lo stato di tutti senza un'azione di nessuno (es. EX_USERS):
+// alla prima occasione lo stato su Firebase si riscrive, invece di aspettare il giorno dopo.
+const STATE_REV = 'ex-gualo';
+
+/** Il giorno (o STATE_REV) è cambiato dall'ultima pubblicazione: lo stato (check-in di oggi, settimana…) va riscritto. */
 function stateStale() {
-  return fbAllOn() && realProps.getProperty(fbPfx() + 'STATO_GIORNO') !== dayString(new Date());
+  return fbAllOn() && (realProps.getProperty(fbPfx() + 'STATO_GIORNO') !== dayString(new Date()) || realProps.getProperty(fbPfx() + 'STATO_REV') !== STATE_REV);
 }
 
 // Un'azione arrivata su Firebase più di 5 minuti dopo il tocco si scarta (margine anche per l'orologio del telefono)
