@@ -285,7 +285,7 @@ function azzeraDati() {
 /** Premiazioni di un periodo (giorni "yyyy-MM-dd", estremi inclusi). */
 function computeRecap(from, to) {
   const presenze = rows('presenze').filter((r) => r.day >= from && r.day <= to);
-  const counts = allUsers().map((u) => ({ name: u.name, count: new Set(presenze.filter((r) => r.name === u.name).map((r) => r.day)).size }));
+  const counts = allUsers(to.slice(0, 7)).map((u) => ({ name: u.name, count: new Set(presenze.filter((r) => r.name === u.name).map((r) => r.day)).size }));
   const max = counts.length ? Math.max(...counts.map((c) => c.count)) : 0;
   const min = counts.length ? Math.min(...counts.map((c) => c.count)) : 0;
   const sudo = rows('sudometro').filter((r) => r.day >= from && r.day <= to);
@@ -1301,7 +1301,7 @@ function monthArchive(month) {
   month = String(month || '');
   const today = dayString(new Date());
   if (!/^\d{4}-\d{2}$/.test(month) || month >= today.slice(0, 7)) return { error: 'Mese non valido' };
-  const users = allUsers();
+  const users = allUsers(month);
   const presenze = rows('presenze');
   const dn = displayNames();
   const [y, m] = month.split('-').map(Number);
@@ -1364,7 +1364,7 @@ function testNotifications(list, event) {
 
 /** Testi delle notifiche, con destinatari. Chiamato dalla GitHub Action. */
 function buildNotifications(event, name) {
-  const subs = rows('iscrizioni');
+  const subs = rows('iscrizioni').filter((s) => !isEx(s.name)); // chi ha lasciato il gruppo non riceve più notifiche
   const users = allUsers();
   const presenze = rows('presenze');
   const week = weekKey(dayString(new Date()));
@@ -1642,7 +1642,7 @@ function buildChatState(version, today) {
       })),
     poll: pollSummary(today, presenze, dn),
     plans: plansSummary(presenze),
-    names: Object.fromEntries(allUsers().map((u) => [u.name, u.display])),
+    names: Object.fromEntries(everyUser().map((u) => [u.name, u.display])),
     fem: femmine(),
     refPhotos: refPhotoIds(),
     faces: faceIds(),
@@ -2560,7 +2560,7 @@ function copiaFotoSuFirebase(maxMs) {
     }
     try {
       const f = DriveApp.getFileById(id);
-      const name = (allUsers().find((u) => f.getName().indexOf(` ${u.name} `) > 0) || {}).name || '';
+      const name = (everyUser().find((u) => f.getName().indexOf(` ${u.name} `) > 0) || {}).name || '';
       firestoreCall('patch', `foto/${id}`, fotoDoc(name, Utilities.base64Encode(f.getBlob().getBytes()), 'da Drive'));
       copied++;
     } catch (err) {
@@ -2590,7 +2590,7 @@ function photosRoot() {
 function setAlias(user, value) {
   const alias = String(value || '').replace(/\s+/g, ' ').trim();
   if (alias.length > 20) return { error: 'Alias troppo lungo (massimo 20 caratteri)' };
-  const taken = allUsers().some(
+  const taken = everyUser().some(
     (u) => u.code !== user.code && [u.name, u.display].some((n) => n.toLowerCase() === alias.toLowerCase())
   );
   if (alias && taken) return { error: 'Questo nome è già usato da qualcun altro' };
@@ -2607,7 +2607,7 @@ function setAlias(user, value) {
 /** Mappa nome originale → nome visualizzato. */
 function displayNames() {
   const map = {};
-  allUsers().forEach((u) => (map[u.name] = u.display));
+  everyUser().forEach((u) => (map[u.name] = u.display));
   return (name) => map[name] || name;
 }
 
@@ -2674,7 +2674,7 @@ function computePoints(month) {
 
 function computePointsRaw(month) {
   const P = POINTS;
-  const users = allUsers();
+  const users = allUsers(month);
   const inMonth = (day) => day.slice(0, 7) === month;
   const minutes = (t) => {
     const [h, m] = String(t).split(':').map(Number);
@@ -3475,7 +3475,18 @@ function readRows(key) {
   return values;
 }
 
-function allUsers() {
+// Chi ha lasciato il gruppo, con il mese da cui non c'è più: da quel mese niente accesso, classifica, piani,
+// sfide e notifiche. I suoi dati restano: nei mesi prima compare ancora (mesi passati, Albo d'oro, chat).
+const EX_USERS = { Gualo: '2026-12' };
+const isEx = (name, month) => !!EX_USERS[name] && (month || dayString(new Date()).slice(0, 7)) >= EX_USERS[name];
+
+/** Utenti attivi nel mese ("yyyy-MM", di default quello in corso): senza chi ha lasciato il gruppo. */
+function allUsers(month) {
+  return everyUser().filter((u) => !isEx(u.name, month));
+}
+
+/** Tutti quelli del foglio Utenti, anche chi non c'è più: per i nomi da mostrare nello storico. */
+function everyUser() {
   return memo('utenti:users', readUsers);
 }
 
@@ -3532,7 +3543,7 @@ function readUsersSheet() {
 
 /** Nomi di chi ha "f" nel foglio Utenti: l'app li usa per i testi al femminile. */
 function femmine() {
-  return allUsers().filter((u) => u.f).map((u) => u.name);
+  return everyUser().filter((u) => u.f).map((u) => u.name);
 }
 const isF = (name) => femmine().includes(name);
 /** Come in public/genere.js: titoli al femminile per una ragazza. */

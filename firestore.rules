@@ -2,8 +2,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Solo chi ha fatto l'accesso a Palestrina (permesso dato dal nostro server).
+    // Chi ha lasciato il gruppo (EX_USERS in apps-script/Code.gs) non legge e non scrive più, anche se il telefono ha ancora il permesso.
     function pal() {
-      return request.auth != null && request.auth.token.pal == true;
+      return request.auth != null && request.auth.token.pal == true
+        && !(request.auth.token.name in ['Gualo']);
     }
     // Giorno "aaaa-mm-gg" tra ieri e la prossima settimana (il controllo preciso lo fa il server).
     function dayOk(d) {
