@@ -5,7 +5,7 @@ service cloud.firestore {
     // Chi ha lasciato il gruppo (EX_USERS in apps-script/Code.gs) non legge e non scrive più, anche se il telefono ha ancora il permesso.
     function pal() {
       return request.auth != null && request.auth.token.pal == true
-        && !(request.auth.token.name in ['Gualo']);
+        && !(request.auth.token.name in ['Scooby']);
     }
     // Giorno "aaaa-mm-gg" tra ieri e la prossima settimana (il controllo preciso lo fa il server).
     function dayOk(d) {

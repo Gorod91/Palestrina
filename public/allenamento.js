@@ -2343,7 +2343,7 @@ export function createWorkout({ root, getToken, toast, openTimer, timerSeconds, 
   }
 
   // Chi ha lasciato il gruppo (come EX_USERS in apps-script/Code.gs): le sue schede non si vedono più tra quelle degli altri
-  const EX_UTENTI = ['Gualo'];
+  const EX_UTENTI = ['Gualo', 'Scooby']; // Gualo nelle schede di esempio, Scooby come nome nel foglio
   /** Schede degli altri per persona: gli originali inseriti per Rizzo, Ceppo, Gualo (anche se li ho cambiati o eliminati
    *  dai miei) e quelle di chi ha già le sue. key: e:<id> (inserite qui) oppure o:<documento>:<n>. */
   function altri() {

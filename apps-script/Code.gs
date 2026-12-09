@@ -3477,7 +3477,7 @@ function readRows(key) {
 
 // Chi ha lasciato il gruppo, con il mese da cui non c'è più: da quel mese niente accesso, classifica, piani,
 // sfide e notifiche. I suoi dati restano: nei mesi prima compare ancora (mesi passati, Albo d'oro, chat).
-const EX_USERS = { Gualo: '2026-12' };
+const EX_USERS = { Scooby: '2026-12' }; // Scooby = Gualo (nome in colonna A del foglio Utenti)
 const isEx = (name, month) => !!EX_USERS[name] && (month || dayString(new Date()).slice(0, 7)) >= EX_USERS[name];
 
 /** Utenti attivi nel mese ("yyyy-MM", di default quello in corso): senza chi ha lasciato il gruppo. */
@@ -3790,7 +3790,7 @@ function statesRequest() {
 
 // Da cambiare quando il codice cambia lo stato di tutti senza un'azione di nessuno (es. EX_USERS):
 // alla prima occasione lo stato su Firebase si riscrive, invece di aspettare il giorno dopo.
-const STATE_REV = 'ex-gualo';
+const STATE_REV = 'ex-scooby';
 
 /** Il giorno (o STATE_REV) è cambiato dall'ultima pubblicazione: lo stato (check-in di oggi, settimana…) va riscritto. */
 function stateStale() {
