@@ -14,6 +14,7 @@ import { createMedals } from './medaglie.js';
 import { openCoronation } from './corona.js';
 import { setPeople, faceHtml, paintFaces, esc as escFace } from './visi.js';
 import { initNoUndo } from './noundo.js';
+import { initDuo, duoForce, setDuoForce, duoSplit, duoPose, detectPose, duoRefresh, chatScroller } from './duo.js';
 
 const cfg = window.APP_CONFIG;
 const $ = (id) => document.getElementById(id);
@@ -457,6 +458,8 @@ function render() {
   renderGallery();
   renderRefCard(me.reference);
   $('debug-mode-card').hidden = !me.debug;
+  $('duo-force').value = duoForce();
+  duoRefresh(); // la posa forzata vale solo per gli utenti debug
   $('icon-card').hidden = testOn(); // per tutti, con i dati veri
   $('workout-card').hidden = !workoutOn();
   // Admin: tutto. Chi è solo tester (PROVA_USERS nel server): solo l'interruttore della modalità prova.
@@ -491,7 +494,8 @@ function render() {
   $('viewport-card').hidden = !debugOn();
   if (debugOn()) renderViewportDebug();
   $('chat-notify').checked = !me.chatMuted;
-  chat.setUser({ name: me.name, display: me.display });
+  // iPhone Duo aperto: la chat affiancata riparte con l'utente appena noto
+  if (chat.setUser({ name: me.name, display: me.display }) && duoSplit() && session) chat.setActive(true);
   chat.checkFirebase();
   fbDataCheck();
   chat.updateBadge(state.chatMeta);
@@ -514,7 +518,8 @@ function renderViewportDebug() {
     `innerHeight ${innerHeight} · visualViewport ${window.visualViewport ? Math.round(visualViewport.height) : '-'}`,
     `100vh ${probe('100vh')} · 100lvh ${probe('100lvh')} · 100dvh ${probe('100dvh')} · 100svh ${probe('100svh')}`,
     `app (body) ${Math.round(document.body.getBoundingClientRect().height)} · standalone ${document.documentElement.classList.contains('standalone')}`,
-    `safe area alto ${safe('top')} · basso ${safe('bottom')}`,
+    `safe area alto ${safe('top')} · basso ${safe('bottom')} · sinistra ${safe('left')} · destra ${safe('right')}`,
+    `finestra ${innerWidth}×${innerHeight} · iPhone Duo: ${detectPose() || 'no'} (in uso: ${duoPose() || 'normale'})`,
   ].join('\n');
 }
 
@@ -1595,6 +1600,17 @@ function cameraError(err) {
 initSheetDrag(); // fogli dal basso: si chiudono trascinandoli giù
 initSegs(); // Settimana / Mese e simili: la selezione scorre
 const chat = createChat({ api, toast, photoPair, loadPhoto, clean, isDebug: () => debugOn(), isKing, crown: crownFor, isF, openNews, trace: (ev, d) => trace.log(ev, d), useFirebase: () => (testOn() ? 'prova' : state && state.features && state.features.firebase ? 'tutti' : ''), fbOnly: () => fbOk() });
+// iPhone Duo: layout scelto dallo schermo (vedi duo.js). Cambiando posa si resta nello stesso punto;
+// da aperto la chat è affiancata e resta attiva.
+initDuo({
+  canForce: () => !!(state && state.me && state.me.debug),
+  onChange: () => {
+    if (!state) return; // all'avvio ci pensa selectTab
+    const t = document.body.dataset.tab;
+    if (t === 'chat' && duoSplit()) selectTab('oggi');
+    else chat.setActive((t === 'chat' || duoSplit()) && !!session);
+  },
+});
 
 // ---------- Allenamento (fase 1, solo in prova) ----------
 
@@ -1725,6 +1741,7 @@ function ringsIn() {
 function selectTab(name) {
   if (!TABS.includes(name)) name = 'oggi';
   if (name === 'allenamento' && !workoutOn()) name = 'timer';
+  if (name === 'chat' && duoSplit()) name = 'oggi'; // iPhone Duo aperto: la chat è già affiancata
   document.querySelectorAll('.tab-panel').forEach((p) => (p.hidden = p.dataset.tab !== name));
   // in prova il timer sta dentro Allenamento: resta acceso il tasto di Allenamento
   const on = name === 'timer' && workoutOn() ? 'allenamento' : name;
@@ -1735,7 +1752,7 @@ function selectTab(name) {
   $('page-title').textContent = TAB_TITLES[name];
   $('scroller').scrollTop = 0;
   document.body.classList.toggle('chat-mode', name === 'chat');
-  chat.setActive(name === 'chat' && !!session);
+  chat.setActive((name === 'chat' || duoSplit()) && !!session);
   $('month-btn').hidden = name !== 'classifica' || !state;
   if (name === 'classifica' && (viewMonth || calOpen) && state) {
     viewMonth = null; // ogni volta che si apre la Classifica si riparte dal mese in corso
@@ -2343,6 +2360,11 @@ $('fake-mode').addEventListener('change', async (e) => {
   chat.reload();
 });
 
+$('duo-force').addEventListener('change', (e) => {
+  setDuoForce(e.target.value);
+  renderViewportDebug();
+});
+
 $('debug-mode').addEventListener('change', (e) => {
   store.set('debugOff', !e.target.checked);
   render();
@@ -2453,7 +2475,7 @@ function pinChatBottom(ms = 900) {
   pinUntil = Date.now() + ms;
   if (!go) return;
   const step = () => {
-    const sc = $('scroller');
+    const sc = chatScroller();
     sc.scrollTop = sc.scrollHeight;
     if (Date.now() < pinUntil) requestAnimationFrame(step);
     else pinUntil = 0;
