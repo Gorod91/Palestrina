@@ -138,12 +138,75 @@ function setupWorkout() {
       if (R) R.remove();
     });
   };
-  new MutationObserver(split).observe(wo, { childList: true, subtree: true });
+  // Una pagina alla volta: niente scorrimento a tutto schermo tra un esercizio e l'altro.
+  // Ogni metà scorre per conto suo e ha la sua animazione: a sinistra l'esercizio sfuma e si avvicina
+  // (la scaletta non si muove, cambia solo l'esercizio evidenziato), a destra le serie salgono dal basso andando
+  // avanti e scendono dall'alto tornando indietro.
+  let lastK = -1, lastSch = '';
+  const mem = {}; // posizione di scorrimento di ogni metà, per esercizio
+  const curK = () => {
+    const dots = [...wo.querySelectorAll('#wo-dots button')];
+    const i = dots.findIndex((d) => d.classList.contains('cur'));
+    return i < 0 ? 0 : i;
+  };
+  const show = () => {
+    const pager = wo.querySelector('#wo-pager');
+    const pg = !!pager && H.classList.contains('duo-wo');
+    if (pg !== H.classList.contains('duo-pg')) H.classList.toggle('duo-pg', pg); // classList scrive anche se non cambia niente
+    if (!pager || !H.classList.contains('duo-wo')) { lastK = -1; return; }
+    const sch = (wo.querySelector('.wo-top .bl') || {}).textContent || '';
+    const schId = sch.replace(/·.*$/, '');
+    if (schId !== lastSch) { lastSch = schId; lastK = -1; Object.keys(mem).forEach((x) => delete mem[x]); }
+    const k = curK();
+    const page = pager.querySelector(`.wo-page[data-k="${k}"]`);
+    if (!page) return;
+    pager.querySelectorAll('.wo-page.duo-cur').forEach((p) => p !== page && p.classList.remove('duo-cur'));
+    const fresh = !page.classList.contains('duo-cur');
+    if (fresh) page.classList.add('duo-cur'); // solo se serve: ogni scrittura risveglia l'osservatore
+    const L = page.querySelector(':scope > .duo-L'), R = page.querySelector(':scope > .duo-R');
+    if (fresh && L && R) {
+      const m = mem[k];
+      L.scrollTop = m ? m.l : 0;
+      R.scrollTop = m ? m.r : 0;
+      if (lastK >= 0 && lastK !== k) {
+        const dir = k > lastK ? 'next' : 'prev';
+        void page.offsetWidth;
+        page.classList.add(`duo-in-${dir}`);
+        clearTimeout(page._duoT);
+        page._duoT = setTimeout(() => page.classList.remove(`duo-in-${dir}`), 600);
+      }
+    }
+    lastK = k;
+  };
+  wo.addEventListener('scroll', (e) => {
+    const h = e.target;
+    if (!h.classList || !(h.classList.contains('duo-L') || h.classList.contains('duo-R'))) return;
+    const pg = h.parentNode, k = pg && pg.dataset.k;
+    if (k == null) return;
+    mem[k] = mem[k] || { l: 0, r: 0 };
+    mem[k][h.classList.contains('duo-L') ? 'l' : 'r'] = h.scrollTop;
+  }, { capture: true, passive: true });
+  // scorrere col dito di lato sulle serie cambia esercizio, come prima
+  let sx = null, sy = 0;
+  wo.addEventListener('touchstart', (e) => {
+    if (!H.classList.contains('duo-pg') || !e.target.closest('.wo-pager')) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, { passive: true });
+  wo.addEventListener('touchend', (e) => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    sx = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const to = wo.querySelectorAll('#wo-dots button')[curK() + (dx < 0 ? 1 : -1)];
+    if (to) to.click();
+  }, { passive: true });
+  new MutationObserver(() => { split(); show(); }).observe(wo, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   setInterval(() => {
     const on = duoSplit() && document.body.dataset.tab === 'allenamento';
     if (on === H.classList.contains('duo-wo')) return;
     H.classList.toggle('duo-wo', on);
     if (on) split(); else unsplit();
+    show();
     const p = wo.querySelector('#wo-pager'); // stessa pagina dopo il cambio di larghezza
     if (p) setTimeout(() => {
       const a = p.children[0], b = p.children[1], step = b ? b.offsetLeft - a.offsetLeft : p.clientWidth || 1;

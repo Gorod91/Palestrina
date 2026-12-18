@@ -1654,3 +1654,27 @@ html.duo-on.duo-land.duo-wo #workout:not(:has(.wo-pager)) { columns: 2; column-g
 html.duo-on.duo-land.duo-wo #workout:not(:has(.wo-pager)) > * { break-inside: avoid; }
 html.duo-on.duo-land.duo-wo #workout:not(:has(.wo-pager)) :is(h2, .section, .wo-sec) { break-after: avoid; }
 html.duo-on.duo-land.duo-wo #workout:not(:has(.wo-pager)) > .wo-top { column-span: all; }
+/* Scheda aperta: una pagina alla volta, ogni metà scorre per conto suo (duo.js mette duo-pg) */
+html.duo-on.duo-land.duo-pg #scroller { overflow: hidden; display: flex; flex-direction: column; padding-bottom: 0; }
+html.duo-on.duo-land.duo-pg #scroller > header.top { display: none; }
+html.duo-on.duo-land.duo-pg :is(#screen-home, .tab-panel[data-tab="allenamento"], #workout) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+html.duo-on.duo-land.duo-pg #workout > :is(.wo-top, .wo-dots) { flex: none; }
+html.duo-on.duo-land.duo-pg #workout > .wo-top { margin-top: 10px; }
+html.duo-on.duo-land.duo-wo.duo-pg .wo-pager.wo-pager { flex: 1; min-height: 0; display: block; overflow: hidden; padding-bottom: 0; margin-inline: -20px; }
+html.duo-on.duo-land.duo-wo.duo-pg .wo-page.duo-2:not(.duo-cur) { display: none; }
+html.duo-on.duo-land.duo-wo.duo-pg .wo-page.duo-2.duo-cur { display: grid; height: 100%; grid-template-columns: 50vw minmax(0, 1fr); column-gap: 0; align-items: stretch; }
+html.duo-on.duo-land.duo-pg .wo-page.duo-cur > :is(.duo-L, .duo-R) { height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 4px 20px calc(28px + env(safe-area-inset-bottom)); }
+html.duo-on.duo-land.duo-pg .wo-page.duo-cur > .duo-L { padding-right: 20px; }
+html.duo-on.duo-land.duo-pg .wo-page.duo-cur > .duo-R { padding-left: 20px; box-shadow: inset 1px 0 0 #1c1c1e; }
+/* animazioni del cambio esercizio, una per metà */
+@keyframes duo-l-in { from { opacity: 0; transform: scale(.96); filter: blur(6px); } }
+@keyframes duo-r-next { from { opacity: 0; transform: translateY(56px); } }
+@keyframes duo-r-prev { from { opacity: 0; transform: translateY(-56px); } }
+html.duo-pg .wo-page.duo-in-next > .duo-L > :not(.duo-scal), html.duo-pg .wo-page.duo-in-prev > .duo-L > :not(.duo-scal) { animation: duo-l-in .38s cubic-bezier(.2, .8, .2, 1) both; transform-origin: 0 0; }
+html.duo-pg .wo-page.duo-in-next > .duo-R > * { animation: duo-r-next .42s cubic-bezier(.2, .9, .25, 1.05) both; }
+html.duo-pg .wo-page.duo-in-prev > .duo-R > * { animation: duo-r-prev .42s cubic-bezier(.2, .9, .25, 1.05) both; }
+html.duo-pg .wo-page:is(.duo-in-next, .duo-in-prev) > .duo-R > :nth-child(2) { animation-delay: .03s; }
+html.duo-pg .wo-page:is(.duo-in-next, .duo-in-prev) > .duo-R > :nth-child(3) { animation-delay: .06s; }
+html.duo-pg .wo-page:is(.duo-in-next, .duo-in-prev) > .duo-R > :nth-child(n+4) { animation-delay: .09s; }
+html.duo-pg .duo-scal .wo-tile { transition: outline-color .3s; }
+@media (prefers-reduced-motion: reduce) { html.duo-pg .wo-page > :is(.duo-L, .duo-R) > * { animation: none !important; } }
