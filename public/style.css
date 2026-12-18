@@ -1538,3 +1538,119 @@ body[data-tab]:not([data-tab="oggi"]) .avatar { display: none; }
 .wo-alt-row i { flex: none; font-style: normal; color: var(--muted); font-size: 20px; }
 .wo-alt-row i.on { color: var(--stand); font-size: 17px; font-weight: 700; }
 .wo-sub b { color: var(--fg); font-weight: 600; }
+
+/* ---------- iPhone Duo (pieghevole): posa riconosciuta da duo.js, classi duo-on + duo-closed / duo-land / duo-open ---------- */
+html { --rail: max(78px, env(safe-area-inset-right)); }
+
+/* ===== Colonna laterale (chiuso e aperto in orizzontale): barra di stato in alto, tasti in basso ===== */
+html.duo-on:is(.duo-closed, .duo-land) body { display: grid; grid-template-columns: minmax(0, 1fr) var(--rail); grid-template-rows: auto minmax(0, 1fr) auto; }
+html.duo-on:is(.duo-closed, .duo-land) .chat-top { grid-column: 1; grid-row: 1; }
+html.duo-on:is(.duo-closed, .duo-land) #scroller { grid-column: 1; grid-row: 2; }
+html.duo-on:is(.duo-closed, .duo-land) .composer { grid-column: 1; grid-row: 3; }
+html.duo-on:is(.duo-closed, .duo-land) body:not(.chat-mode) #scroller { grid-row: 1 / -1; }
+html.duo-on:is(.duo-closed, .duo-land) .tabbar {
+  grid-column: -2; grid-row: 1 / -1; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
+  padding: 146px 0 calc(env(safe-area-inset-bottom) + 4px); border-top: 0; border-left: .5px solid var(--line);
+}
+html.duo-on:is(.duo-closed, .duo-land) .tabbar button { padding: 9px 0 8px; gap: 4px; font-size: 10px; }
+html.duo-on:is(.duo-closed, .duo-land) .tabbar .badge { left: calc(50% + 4px); }
+html.duo-on:is(.duo-closed, .duo-land) .tabbar .pending-dot { left: calc(50% + 6px); top: 6px; }
+/* Indietro in cima alla colonna, sotto la barra di stato (come chiede Apple) */
+.duo-top { display: none; }
+html.duo-on:is(.duo-closed, .duo-land) .duo-top { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: auto; }
+.duo-back { display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--card-2); color: var(--fg); box-shadow: 0 0 0 .5px var(--line); transition: transform .4s cubic-bezier(.3, 1.5, .5, 1); }
+.duo-back:active { transform: scale(.86); }
+.duo-back svg { width: 11px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; margin-left: -2px; }
+.duo-back[hidden] { display: none !important; }
+html.duo-on:is(.duo-closed, .duo-land) .wo-back .bk { display: none; }
+html.duo-on:is(.duo-closed, .duo-land) .wo-back { pointer-events: none; font-size: 20px; }
+/* il contenuto non ha più la barra sotto: niente spazio vuoto in fondo */
+html.duo-on:is(.duo-closed, .duo-land) #scroller { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+html.duo-on:is(.duo-closed, .duo-land) body.chat-mode #scroller { padding-bottom: 0; }
+html.duo-on:is(.duo-closed, .duo-land) .composer { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+html.duo-on.duo-closed #scroller, html.duo-on.duo-closed .chat-top, html.duo-on.duo-closed .composer { padding-left: 18px; padding-right: 18px; }
+html.duo-on.duo-closed .composer #chat-down { right: 18px; }
+/* elementi fissi: stanno nella parte con il contenuto, non sotto la colonna */
+html.duo-on.duo-closed .toast { right: calc(var(--rail) + 16px); bottom: calc(24px + env(safe-area-inset-bottom)); }
+html.duo-on.duo-closed .wo-bar { right: calc(var(--rail) + 18px); bottom: calc(14px + env(safe-area-inset-bottom)); }
+html.duo-on.duo-closed .wo-pickbar { left: 18px; right: calc(var(--rail) + 18px); bottom: calc(14px + env(safe-area-inset-bottom)); }
+html.duo-on.duo-closed .wo-sheet-box { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+html.duo-on.duo-closed .wo-edge { bottom: 0; }
+html.duo-on.duo-closed :is(.wo-run, .wo-big, .sr, .timer-alarm) { right: var(--rail); }
+html.duo-on.duo-closed :is(.sheet, .wo-sheet, .wo-edsheet) { right: var(--rail); }
+
+/* ===== Aperto in orizzontale (come si tiene di solito): sezione a sinistra, chat a destra, la piega in mezzo ===== */
+html.duo-on.duo-land body { grid-template-columns: 50% minmax(0, 1fr) var(--rail); }
+html.duo-on.duo-land #scroller { grid-column: 1 !important; grid-row: 1 / -1 !important; padding-left: 20px; padding-right: 24px; }
+html.duo-on.duo-land .chat-top { grid-column: 2; grid-row: 1; display: block !important; padding: calc(env(safe-area-inset-top) + 10px) 18px 6px 20px; }
+html.duo-on.duo-land .duo-chat { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; padding: 0 18px 0 20px; }
+html.duo-on.duo-land .composer#chat-form { grid-column: 2; grid-row: 3; display: flex !important; padding-left: 16px; padding-right: 16px; }
+html.duo-on.duo-land .composer #chat-down { right: 16px; }
+html.duo-on.duo-land .duo-chat .tab-panel.chat { display: flex !important; flex: 1 0 auto; }
+html.duo-on.duo-land :is(.chat-top, .duo-chat, .composer) { background-color: #0b0b0c; }
+html.duo-on.duo-land .duo-chat { box-shadow: inset 1px 0 0 #1c1c1e; }
+html.duo-on.duo-land .chat-top { box-shadow: inset 1px 0 0 #1c1c1e; }
+html.duo-on.duo-land .tabbar button[data-tab="chat"] { display: none; }
+html.duo-on.duo-land .duo-chat-h { display: flex; }
+.duo-chat-h { display: none; align-items: baseline; justify-content: space-between; margin: 2px 0 8px; }
+.duo-chat-h b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.duo-chat-h span { color: var(--muted); font-size: 13px; font-weight: 600; }
+html.duo-on.duo-land .toast { left: 20px; right: calc(50% + 24px); bottom: calc(24px + env(safe-area-inset-bottom)); margin: 0; }
+html.duo-on.duo-land .wo-bar { right: calc(50% + 24px); bottom: calc(14px + env(safe-area-inset-bottom)); }
+html.duo-on.duo-land .wo-pickbar { left: 20px; right: calc(50% + 24px); bottom: calc(14px + env(safe-area-inset-bottom)); }
+html.duo-on.duo-land .wo-edge { bottom: 0; }
+/* schermate a tutto schermo dell'allenamento: solo nella metà sinistra, la chat resta visibile */
+html.duo-on.duo-land :is(.wo-run, .wo-big, .sr, .timer-alarm, .wo-sheet, .wo-edsheet) { right: 50%; }
+html.duo-on.duo-land .wo-sheet-box { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+/* fogli: centrati e mai sopra la piega (stanno nella metà della sezione) */
+html.duo-on.duo-land .sheet { right: 50%; align-items: center; padding: 24px 20px; }
+html.duo-on.duo-land .sheet-card { border-radius: 22px; max-height: 100%; padding-bottom: 18px; }
+html.duo-on.duo-land .sheet-card::before { display: none; }
+
+/* ===== Aperto in verticale: barre orizzontali, contenuto su due colonne ===== */
+html.duo-on.duo-open #scroller { padding-left: 28px; padding-right: 28px; }
+html.duo-on.duo-open :is(.tab-panel[data-tab="oggi"], .tab-panel[data-tab="classifica"], .tab-panel[data-tab="altro"]) { columns: 2; column-gap: 36px; }
+html.duo-on.duo-open :is(.tab-panel[data-tab="oggi"], .tab-panel[data-tab="classifica"], .tab-panel[data-tab="altro"]) > * { break-inside: avoid; }
+html.duo-on.duo-open :is(.tab-panel) :is(h2, .section, .section-row) { break-after: avoid; }
+html.duo-on.duo-open .tab-panel[data-tab="allenamento"], html.duo-on.duo-open .tab-panel.timer { max-width: 560px; margin: 0 auto; }
+html.duo-on.duo-open :is(.chat-top, .composer) { padding-left: max(28px, calc((100% - 600px) / 2)); padding-right: max(28px, calc((100% - 600px) / 2)); }
+html.duo-on.duo-open .tabbar { display: flex; justify-content: center; gap: 6px; padding: 8px 20px calc(env(safe-area-inset-bottom) - 4px); }
+html.duo-on.duo-open .tabbar button { flex-direction: row; gap: 7px; padding: 9px 14px; border-radius: 999px; font-size: 14px; }
+html.duo-on.duo-open .tabbar button.active { background: rgba(166, 255, 0, .12); }
+html.duo-on.duo-open .tabbar svg { width: 22px; height: 22px; }
+html.duo-on.duo-open .tabbar .badge { top: 2px; left: 26px; }
+html.duo-on.duo-open .tabbar .pending-dot { top: 4px; left: 28px; }
+html.duo-on.duo-open .sheet { align-items: center; padding: 24px; }
+html.duo-on.duo-open .sheet-card { border-radius: 22px; max-height: 80%; padding-bottom: 18px; }
+html.duo-on.duo-open .sheet-card::before { display: none; }
+html.duo-on.duo-open .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+html.duo-on.duo-open .wo-bar { right: max(28px, calc((100% - 560px) / 2)); }
+html.duo-on.duo-open .wo-pickbar { left: max(28px, calc((100% - 560px) / 2)); right: max(28px, calc((100% - 560px) / 2)); }
+/* Timer appoggiato sul tavolo (piega orizzontale): il tempo sopra la piega, i tasti sotto */
+html.duo-on.duo-open .tab-panel.timer:not([hidden]) { min-height: calc(100% - 20px); }
+html.duo-on .section-row { flex-wrap: wrap; row-gap: 8px; }
+html.duo-on.duo-open .tab-panel > :first-child { margin-top: 0; }
+
+/* ===== Aperto + Allenamento: la chat lascia il posto, l'esercizio usa le due metà ===== */
+html.duo-on.duo-land.duo-wo :is(.duo-chat, .chat-top, .composer#chat-form) { display: none !important; }
+html.duo-on.duo-land.duo-wo #scroller { grid-column: 1 / 3 !important; padding-left: 20px; padding-right: 20px; }
+html.duo-on.duo-land.duo-wo .wo-top, html.duo-on.duo-land.duo-wo .wo-dots { max-width: calc(50vw - 40px); }
+html.duo-on.duo-land.duo-wo .wo-page.duo-2 { display: grid; grid-template-columns: calc(50vw - 40px) minmax(0, 1fr); column-gap: 40px; align-items: start; }
+html.duo-on.duo-land.duo-wo .duo-L, html.duo-on.duo-land.duo-wo .duo-R { min-width: 0; }
+html.duo-on.duo-land.duo-wo .duo-R { padding-top: 4px; }
+html.duo-on.duo-land.duo-wo .duo-R > .wo-last:first-child { margin-top: 0; }
+html.duo-on.duo-land.duo-wo .wo-pager.multi { padding-bottom: 24px; }
+html.duo-on.duo-land.duo-wo .wo-bar { display: none; }
+.duo-scal { display: none; }
+html.duo-on.duo-land.duo-wo .duo-scal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+html.duo-on.duo-land.duo-wo .duo-scal-h { grid-column: 1 / -1; margin: 0 0 2px; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+html.duo-on.duo-land.duo-wo .duo-scal .wo-tile { min-height: 72px; }
+/* timer e serie guidate: a sinistra, le serie restano visibili a destra */
+html.duo-on.duo-land.duo-wo :is(.wo-run, .wo-big) { right: 50%; }
+html.duo-on.duo-land.duo-wo :is(.wo-sheet, .wo-edsheet, .sheet) { right: var(--rail); }
+html.duo-on.duo-land.duo-wo .toast { left: 20px; right: calc(50% + 20px); }
+/* elenco delle schede e progressi: su due colonne, la piega nello spazio in mezzo */
+html.duo-on.duo-land.duo-wo #workout:not(:has(.wo-pager)) { columns: 2; column-gap: 96px; }
+html.duo-on.duo-land.duo-wo #workout:not(:has(.wo-pager)) > * { break-inside: avoid; }
+html.duo-on.duo-land.duo-wo #workout:not(:has(.wo-pager)) :is(h2, .section, .wo-sec) { break-after: avoid; }
+html.duo-on.duo-land.duo-wo #workout:not(:has(.wo-pager)) > .wo-top { column-span: all; }

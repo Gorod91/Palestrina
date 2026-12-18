@@ -2,6 +2,7 @@
 // (check-in, Sudometro, premiazioni). Si aggiorna ogni 5 secondi solo mentre è aperta.
 
 import { createFbChat } from './fbchat.js';
+import { chatScroller } from './duo.js';
 import { alF, kingTitle } from './genere.js';
 import { faceHtml, paintFaces } from './visi.js';
 
@@ -651,7 +652,7 @@ export function createChat({ api, toast, photoPair, loadPhoto, clean, isDebug, i
 
   function render() {
     if (!data) return;
-    const sc = $('scroller');
+    const sc = chatScroller();
     const nearBottom = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 140;
     const firstRender = !$('chat-list').dataset.rendered;
     renderPoll();
@@ -669,7 +670,7 @@ export function createChat({ api, toast, photoPair, loadPhoto, clean, isDebug, i
 
   /** Pulsante "vai in fondo" come WhatsApp: compare quando si è risaliti nella chat. */
   function updateDown() {
-    const sc = $('scroller');
+    const sc = chatScroller();
     const far = active && sc.scrollHeight - sc.scrollTop - sc.clientHeight > 300;
     if (!far) unseen = 0;
     $('chat-down').hidden = !far;
@@ -679,7 +680,7 @@ export function createChat({ api, toast, photoPair, loadPhoto, clean, isDebug, i
   }
 
   function scrollToBottom() {
-    const sc = $('scroller');
+    const sc = chatScroller();
     requestAnimationFrame(() => (sc.scrollTop = sc.scrollHeight));
   }
 
@@ -1451,8 +1452,10 @@ export function createChat({ api, toast, photoPair, loadPhoto, clean, isDebug, i
     $('chat-form').requestSubmit();
   });
   $('scroller').addEventListener('scroll', () => active && updateDown(), { passive: true });
+  // iPhone Duo aperto: la chat scorre nella sua colonna
+  document.addEventListener('scroll', (e) => active && e.target.classList && e.target.classList.contains('duo-chat') && updateDown(), { passive: true, capture: true });
   $('chat-down').addEventListener('click', () => {
-    const sc = $('scroller');
+    const sc = chatScroller();
     sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
   });
 
@@ -1496,6 +1499,7 @@ export function createChat({ api, toast, photoPair, loadPhoto, clean, isDebug, i
       }
       fbStop();
       fbStart();
+      return true;
     },
     /** Pallino "devi rispondere" anche prima che la chat sia caricata (dallo stato generale). */
     updatePending(plans) {
